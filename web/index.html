@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="SeatRace: claim the last seat at a campus event, even on a bad connection.">
+  <title>SeatRace · Claim your seat</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to booking</a>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="wordmark" href="./" aria-label="SeatRace home">
+        <span class="wordmark-mark" aria-hidden="true"></span>Seat<b>Race</b>
+      </a>
+      <span id="mode-pill" class="pill" title=""></span>
+    </div>
+  </header>
+
+  <main id="main" class="wrap layout">
+    <!-- First-visit onboarding: three facts, dismissible, never blocks the form. -->
+    <section id="onboarding" class="onboarding" aria-labelledby="onboarding-title" hidden>
+      <h2 id="onboarding-title" class="onboarding-title">How SeatRace keeps it fair</h2>
+      <ol class="onboarding-list">
+        <li><b>One tap, one seat.</b> Tapping twice or refreshing never books you twice.</li>
+        <li><b>Bad signal is fine.</b> If your connection drops, we quietly retry the same request.</li>
+        <li><b>No fake countdowns.</b> The seat count comes straight from the server.</li>
+      </ol>
+      <button type="button" id="onboarding-dismiss" class="btn btn-quiet">Got it</button>
+    </section>
+
+    <article class="event-card" aria-labelledby="event-title">
+      <p class="eyebrow" id="event-kicker">Campus Center · Room 120</p>
+      <h1 id="event-title" class="event-title">Analog Synth Night</h1>
+      <p class="event-meta">
+        <span><time id="event-time" datetime="2027-02-12T19:00">Fri, Feb 12 · 7:00 PM</time></span>
+        <span>Free · bring your student ID</span>
+      </p>
+
+      <div class="counter-block">
+        <p class="counter" aria-describedby="counter-caption">
+          <span id="remaining" class="counter-number">–</span>
+          <span id="remaining-label" class="counter-label">seats left</span>
+        </p>
+        <p id="stock-flag" class="stock-flag" hidden>
+          <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="M8 1.5 15 14H1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 6v3.6M8 11.6v.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span id="stock-flag-text">Almost gone</span>
+        </p>
+        <div id="seat-strip" class="seat-strip" aria-hidden="true"></div>
+        <p id="counter-caption" class="caption">Updates every few seconds. <span id="since-arrival"></span></p>
+      </div>
+    </article>
+
+    <section class="booking" aria-labelledby="booking-title">
+      <h2 id="booking-title" class="section-title">Claim your seat</h2>
+
+      <form id="booking-form" novalidate>
+        <div class="field">
+          <label for="attendee">Name on ticket</label>
+          <p id="attendee-hint" class="hint">Shown at the door. Up to 128 characters.</p>
+          <input id="attendee" name="attendee" type="text" autocomplete="name"
+                 maxlength="128" required aria-describedby="attendee-hint attendee-error">
+          <p id="attendee-error" class="field-error" hidden></p>
+          <p id="attendee-lock" class="hint lock-note" hidden>
+            <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+            Locked until we confirm your seat, so a retry can't turn into a second booking.
+          </p>
+        </div>
+        <button id="submit" class="btn btn-primary btn-block" type="submit">
+          <span class="btn-label">Claim my seat</span>
+          <span class="spinner" aria-hidden="true"></span>
+        </button>
+      </form>
+
+      <!-- Every outcome lands here. Polite live region + focus moves to the heading. -->
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+      <div id="result" class="result" hidden></div>
+    </section>
+
+    <section class="replay" aria-labelledby="replay-title">
+      <details id="replay-details">
+        <summary>
+          <h2 id="replay-title" class="section-title inline">Race replay</h2>
+          <span class="summary-hint">What your phone and the server said to each other</span>
+        </summary>
+        <ol id="timeline" class="timeline">
+          <li class="timeline-empty">Nothing yet. Claim a seat and every request shows up here.</li>
+        </ol>
+      </details>
+    </section>
+
+    <section id="lab" class="lab" aria-labelledby="lab-title" hidden>
+      <details open>
+        <summary>
+          <h2 id="lab-title" class="section-title inline">Edge-case lab</h2>
+          <span class="summary-hint">Demo only. Break things on purpose.</span>
+        </summary>
+        <div class="lab-grid">
+          <button type="button" class="btn btn-toggle" id="lab-lose" aria-pressed="false">
+            <b>Drop my next response</b>
+            <span>The server books you, but your phone never hears back.</span>
+          </button>
+          <button type="button" class="btn btn-toggle" id="lab-offline" aria-pressed="false">
+            <b>Go offline</b>
+            <span>Every request fails until you switch it off.</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="lab-rush">
+            <b>Rush: 30 rivals</b>
+            <span>Other students start grabbing seats.</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="lab-last">
+            <b>Leave one seat</b>
+            <span>Jump straight to the last-seat race.</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="lab-steal">
+            <b>Someone else used this link</b>
+            <span>Your booking key was already used under another name.</span>
+          </button>
+          <button type="button" class="btn btn-quiet" id="lab-reset">Reset demo</button>
+        </div>
+        <h3 class="lab-subtitle">Tracked events</h3>
+        <p class="hint">Product analytics hooks, shown here instead of sent anywhere.</p>
+        <ol id="analytics" class="analytics" aria-live="off"></ol>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer wrap">
+    <p>SeatRace · a FastAPI + PostgreSQL booking service with a front end designed for the worst network on campus.
+      <a href="https://github.com/jimiduoji/SeatRace">Source on GitHub</a></p>
+  </footer>
+
+  <script src="demo-api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

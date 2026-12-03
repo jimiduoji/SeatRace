@@ -16,6 +16,27 @@ api              1        99           0          1      0  True
 
 This output came from a local Uvicorn server and PostgreSQL 16.2. Each row uses a fresh one-seat event. The runner queries the database after the requests finish and exits with a nonzero status if either row differs from the expected result. It leaves the rows in place. Three consecutive runs added six events to the same database. Docker was unavailable on the verification host, so the Compose path still needs a run.
 
+## Booking page
+
+**[Try the demo](https://jimiduoji.github.io/SeatRace/)** · [UX case study](docs/ux-case-study.md) · [Design system](docs/design-system.md)
+
+The guarantees above are invisible to the person holding the phone. The page in `web/` makes them visible. It's a mobile-first booking screen designed for a student on one bar of signal:
+
+- **Safe retries.** The page saves one `Idempotency-Key` per booking before sending it, retries lost requests with that same key, and tells the user why they won't be booked twice. A refresh mid-request offers to finish the same booking.
+- **One clear screen per outcome.** `201`, `200` replay, `sold_out`, `key_reused`, `event_not_found` and "no connection" each get their own message and next step.
+- **Race replay.** A collapsible log of every request and response, so you can watch a lost response turn into a `200 replay`.
+- **Edge-case lab** (demo only). Drop the next response, go offline, send 30 rival bookers, or leave one seat, then see how the UI handles it.
+- **Accessible.** WCAG 2.2 AA contrast in light and dark themes, keyboard and screen-reader support, 44 px targets, reduced-motion support.
+
+On GitHub Pages the page runs against an in-browser copy of the booking contract, so no server is needed. To use it with the real API, create an event with more than one seat and open the page served by Uvicorn:
+
+```sh
+python -c "from seatrace.db import new_event; print(new_event(seats=20))"
+# then open http://127.0.0.1:8000/app/?event=<printed id>
+```
+
+With Compose, run the same command through `docker compose exec api python -c "..."`.
+
 ## Run with Docker Compose
 
 From the repository root, run the entire experiment with one command:

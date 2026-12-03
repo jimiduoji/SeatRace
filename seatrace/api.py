@@ -1,7 +1,9 @@
+from pathlib import Path
 from typing import Annotated
 from uuid import UUID, uuid4
 
 from fastapi import FastAPI, Header, HTTPException, Response
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 from seatrace.db import connect
@@ -59,3 +61,8 @@ def book(
             # Raising inside the connection context also rolls back the insert.
             raise HTTPException(409, detail={"code": "sold_out"})
         return {"order_id": created[0]}
+
+
+# The booking page in web/ is plain HTML, CSS and JS. Serving it from the API's
+# origin means the page can call /events/... without any CORS setup.
+app.mount("/app", StaticFiles(directory=Path(__file__).resolve().parent.parent / "web", html=True), name="web")
