@@ -8,10 +8,10 @@ def connect():
     return psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=10)
 
 
-def new_event():
+def new_event(seats=1):
     event_id = uuid4()
     with connect() as db:
-        db.execute("INSERT INTO events VALUES (%s, 1)", (event_id,))
+        db.execute("INSERT INTO events VALUES (%s, %s)", (event_id, seats))
     return event_id
 
 
