@@ -1,10 +1,10 @@
 # SeatRace booking UI: UX case study
 
 **Role:** solo designer and developer  
-**Tools:** HTML/CSS/JS (working prototype in [`web/`](../web)), Mermaid (flow below)  
+**Tools:** Figma ([file](https://www.figma.com/design/nKc1Vi6wNAO2ZIGsRURgAg/Seatrace): sketches, wireframes, design system, hi-fi screens, prototype), HTML/CSS/JS (working prototype in [`web/`](../web))
 **Scope:** the attendee booking flow for a free campus event with limited seats
 
-> Status: the working prototype and design rationale are done. The Figma screens and the usability sessions in section 10 are next; the results table stays empty until real sessions happen.
+> Status: sketches, wireframes, design system, hi-fi screens and the working prototype are done. The usability sessions in section 10 are next; the results table stays empty until real sessions happen.
 
 ## 1. The problem
 
