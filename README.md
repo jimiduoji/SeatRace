@@ -18,7 +18,7 @@ This output came from a local Uvicorn server and PostgreSQL 16.2. Each row uses 
 
 ## Booking page
 
-**[Try the demo](https://jimiduoji.github.io/SeatRace/)** · [UX case study](docs/ux-case-study.md) · [Design system](docs/design-system.md)
+**[Try the demo](https://jimiduoji.github.io/SeatRace/)** · [Figma file](https://www.figma.com/design/nKc1Vi6wNAO2ZIGsRURgAg/Seatrace) · [UX case study](docs/ux-case-study.md) · [Design system](docs/design-system.md)
 
 The guarantees above are invisible to the person holding the phone. The page in `web/` makes them visible. It's a mobile-first booking screen designed for a student on one bar of signal:
 
